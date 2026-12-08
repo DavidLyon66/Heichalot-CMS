@@ -271,6 +271,25 @@ def load_index(index_path: Path) -> dict:
     return data
 
 
+def warn_if_index_stale(runtime: RuntimeConfig, idx: dict) -> None:
+    """Warn when stories have changed or been added since indexing."""
+    index_mtime = runtime.index_path.stat().st_mtime_ns
+    indexed_ids = {
+        str(rec.get("id") or rec.get("entry_id") or "")
+        for rec in idx.get("records", []) if isinstance(rec, dict)
+    }
+    for story in runtime.cms_dir.glob("*/story.md"):
+        if (story.parent.name not in indexed_ids
+                or story.stat().st_mtime_ns > index_mtime):
+            print(
+                "[WARNING] Please run indexcms.py now because the index is out of date "
+                "and this search needs that to run properly.",
+                file=sys.stderr,
+            )
+            print("          python3 tools/indexcms.py", file=sys.stderr)
+            return
+
+
 def print_result(score: float, rec: dict, snippet: str) -> None:
     center = rec.get("time_center")
     pre = int(rec.get("time_pre_days") or 0)
@@ -305,6 +324,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         runtime = load_runtime(args)
         idx = load_index(runtime.index_path)
+        warn_if_index_stale(runtime, idx)
 
         query = args.query
         if (not query) and args.use_config:

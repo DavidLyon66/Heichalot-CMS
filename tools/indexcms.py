@@ -64,8 +64,13 @@ def build_index(cms_root: Path) -> int:
     records = []
     for story_path in sorted(cms_root.glob("*/story.md")):
         text = story_path.read_text(encoding="utf-8", errors="replace")
-        fm = parse_frontmatter(text)
-
+        
+        try:
+            fm = parse_frontmatter(text)
+        except yaml.YAMLError as e:
+            print(f"[WARNING] Invalid YAML: {e}")
+            fm = {}
+    
         entry_dir = story_path.parent
         entry_id = str(fm.get("id") or entry_dir.name).strip()
         title = str(fm.get("title") or entry_dir.name).strip()
