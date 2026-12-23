@@ -1,201 +1,107 @@
-# Old Jewish Town Modeller
+# Heichalot-CMS
+A Content-Management-System designed for Remote-Viewing Stories and Diaspora Information
 
-![Old Jewish Town Modeller — from archival photograph to digital reconstruction](images/jewish-lost-town-modeller.png)
+![Project Logo](images/philosophy.png "Project Philosophy")
 
-*Illustrative historical townscape and architectural reconstruction workflow.*
+## Introduction
 
-An open-source project for reconstructing and analysing historical Jewish architecture, buildings, streets and towns from archival photographs, architectural geometry and known measurements.
+Heichalot CMS is a lightweight framework for Remote-Viewing. It includes recording, searching, and analysing remote-viewing and historical information.
 
-The project uses Python, OpenCV and Blender to turn historical photographs into measurable, editable three-dimensional architectural models.
+The project originated from a simple question:
 
-## Motivation
+> How can Remote-Viewing claims be organised in a way that makes them easy to retrieve?
 
-Many historical Jewish buildings and towns have been destroyed, altered, repurposed or lost through war, displacement and redevelopment. In many cases, photographs, postcards, drawings and historical records remain.
+A live instance is available at **[https://heichalot.tech/cms](https://heichalot.tech/cms)**.
 
-Old Jewish Town Modeller aims to provide practical tools for reconstructing these environments and studying their architectural characteristics. Beyond visual reconstruction, the project seeks to identify recurring geometric patterns, proportions, construction methods and architectural features across different regions and historical periods.
+---
 
-## How it works
+## Design Philosophy
 
-![Town modelling data layers](images/data-layers.svg)
+The system is intentionally simple.
 
-The town is described by a single SVG map containing named layers for terrain, ground, water, roads, streets, blocks and building footprints. All layers share a common metric scale and geographical reference. Individual architectural models are linked to their footprints.
+Most historical reconstruction tools are large GIS systems or complex game engines. These systems are powerful but difficult for historians or archivists to use.
 
-See [Layer setup](doc/layer-setup.md) for the technical SVG specification.
-See [File storage](doc/file-storage.md) for how Assets are stored in their own structured directory. 
+Heichalot takes a different approach:
 
-The basic geometric representation is deliberately simple [Architectural geometry](doc/architecture-geometry.md) — layered extrusions, solids and holes, floorplans, roof geometry and rotary extrusions.
+- plain text files (Markdown + YAML frontmatter)
+- minimal configuration
+- simple Python CLI tools
+- optional Blender modeling
+- output to PDF, HTML
 
-Original image coordinates are retained alongside derived metric coordinates. Independently supplied measurements, referred to as *knowns*, provide constraints for reconstructing the building.
+This allows a reconstruction to be built quickly while still preserving enough structure for later verification.
 
-The JSON representation is independent of Blender, allowing the same architectural data to be used by other modelling, analysis and visualisation tools.
+The project emphasizes **clarity and reproducibility over technical complexity**.
 
-## Current capabilities
+---
 
-- Interactive tracing of named architectural faces and polylines over photographs.
-- Image zooming, panning and editing of previously saved geometry.
-- Tracing of arch-topped doors and windows using the project's `torah-gate` and `torah-window` primitives.
-- Perspective correction of five-point gabled façades.
-- Metric calibration using A4, A3 or custom rectangular references on the architectural plane.
-- Recording independent known measurements, including façade width, wall height and building depth.
-- Derivation of metric façade coordinates and simple rear-wall geometry.
-- Saving and reloading architectural data in JSON format.
-- Generation of Blender Python scripts for constructing simple building shells.
+## Features
 
-The software is currently experimental. Reconstruction accuracy depends on the quality of the photographs, the supplied measurements and the geometric assumptions used.
+- **Offline Ai Remote-Viewing** - with Gemma3 and Ollama, if installed
+- **Entry management** — create, list, and search CMS entries with structured metadata (location, year, source, tags)
+- **PDF rendering** — story to PDF via ReportLab with dialogue, prose, slides, and images
+- **HTML rendering** — standalone or fragment HTML output
+- **Video rendering** — compile story markdown into video via Remotion (React/TypeScript)
+- **Search** — full-text and metadata search across entries
+- **LAN AI chat** — Tailcat-based controller for local Ollama-powered AI conversations
+- **YouTube import** — pull YouTube transcripts into CMS entries
+- **AI transcript import** — import terminal AI session transcripts into story format
+- **Blender integration** — import base maps and generate 3D scene geometry
 
-## Programs
+---
 
-| Program | Description |
-| --- | --- |
-| `trace-structure.py` | Interactive OpenCV architectural geometry tracer. |
-| `exportblender.py`   | Converts architectural JSON into a Blender Python script. |
-| `examples/` | Sample photograph, architectural JSON and generated Blender scripts. |
+## Installation
 
-## Getting started
+### Prerequisites
 
-### Requirements
+- Python 3.10+ and pip
+- Node.js 18+ and npm (for video rendering only)
+- Optional: Ollama & Gemma3
+- Tailcat (for WAN & LAN AI chat)
 
-- Python 3
-- NumPy
-- OpenCV with desktop GUI support
-- Blender Python API (`bpy`), for standalone Blender scripting
-- Blender desktop application, for interactive viewing and editing of 3D models
-
-Install the Python dependencies from the repository root using a Python version supported by `bpy`:
+### Setup
 
 ```bash
-python -m pip install -r requirements.txt
+git clone https://github.com/DavidLyon66/Heichalot-CMS.git
+cd Heichalot-CMS
+python3 -m pip install -r src/requirements.txt
+python3 tools/config.py --setup
 ```
 
-### 1. Trace a building
+The config setup will prompt for your CMS content directory (default: `~/Documents/heichalot-cms/cms`).
+
+### Ollama Ofline Ai Remote Viewing
 
 ```bash
-python trace-structure.py examples/2026-09-18-082930.png
+ollama pull gemma3
 ```
 
-Create a named polyline, such as `synagogue-face`, and trace the building outline. For a simple gabled façade, select the five points in this order:
+---
 
-```text
-                  3
-                 / \
-                /   \
-               4-----2
-               |     |
-               |     |
-               0-----1
-```
-
-| Point | Description |
-| --- | --- |
-| 0 | Lower left corner |
-| 1 | Lower right corner |
-| 2 | Upper right wall corner |
-| 3 | Roof apex |
-| 4 | Upper left wall corner |
-
-### 2. Supply known measurements
-
-| Key | Action |
-| --- | --- |
-| N | Create a named polyline |
-| Enter | Finish the polyline |
-| I | Add a known measurement |
-| H | Enter façade width and wall height |
-| Z | Enter building depth |
-| K | Calibrate using a rectangular reference |
-| R | Rectify a five-point façade |
-| G / W | Trace an arch-topped gate or window |
-| M | Display metric façade dimensions |
-| S | Save architectural JSON |
-| Q | Quit |
-
-The JSON file is saved beside the photograph by default and can be reopened for further editing.
-
-### 3. Generate a Blender model
+## Usage
 
 ```bash
-python exportblender.py examples/2026-09-18-082930.json examples/building.py
+# Open the GUI
+python3 src/heichalot-cms.py
 ```
 
-Open Blender, switch to the Scripting workspace, open the generated `examples/building.py` in the Text Editor and select **Run Script**.
+---
 
-The generated geometry is placed in a collection named `TraceGeometry`. Re-running the generated script rebuilds that collection.
+## Project Structure
 
-## Architectural data
-
-A known measurement is stored independently of the traced image points. For example:
-
-```json
-{
-  "knowns": [
-    {
-      "feature": "synagogue-face",
-      "dimension": "width",
-      "value": 8.42,
-      "unit": "m"
-    },
-    {
-      "feature": "building",
-      "dimension": "depth",
-      "value": 25.0,
-      "unit": "m"
-    }
-  ]
-}
+```
+Heichalot-CMS/
+  tools/              # Python CLI tools (package)
+  tests/              # pytest test suite
+  sphinx/             # Documentation
+  images/             # Project assets
+  cms/                # (optional) local sample entries
 ```
 
-The principal data fields include:
+CMS content is stored separately — configured at setup time (default `~/Documents/heichalot-cms/cms`).
 
-| Field | Purpose |
-| --- | --- |
-| `image_points` | Original traced photographic coordinates |
-| `knowns` | Independently supplied dimensions and constraints |
-| `plane_points_mm` | Coordinates on a calibrated measurement plane |
-| `architecture_points` | Derived architectural coordinates in metres |
-| `rear_faces` | Derived rear-wall geometry |
+---
 
-These distinctions allow measurements and reconstructions to be revised without discarding the original photographic observations. Estimated dimensions should be distinguished from independently verified measurements in research records.
+## License
 
-## Development direction
-
-The longer-term objective is to move from individual building reconstruction towards streetscapes and complete historical towns.
-
-Planned and experimental areas include:
-
-- Automatic generation of UV texture atlases using rectified historical façades and supplementary brick, stone and roof textures.
-- Parametric reconstruction of repeated doors, windows, arches and other architectural features.
-- Multiple photographs contributing to a shared building model.
-- DXF interchange with architectural modelling tools.
-- Architectural drawings and dimensioned documentation in Blender.
-- Three.js visualisation of reconstructed buildings and towns.
-- Comparison of arch geometry, façade proportions, recurring dimensions and possible historical construction modules.
-- Reconstruction of historical streets, marketplaces and town layouts.
-
-## Design documentation
-
-The following documents describe the town-modelling architecture and building integration. The SVG layer specification defines the design; the current software capabilities are listed above.
-
-- [Layer setup](doc/layer-setup.md) — technical SVG layer specification, metadata and coordinate matching.
-- [Town map setup](doc/map-setup.md) — SVG layers, geographical metadata and town geometry.
-- [Structure GLB assets](doc/structure-glb.md) — portable textured structure models and integration with SVG and JSON.
-- [Structure setup](doc/structure-setup.md) — individual structure geometry and integration into the town map.
-- [Temporal setup](doc/temporal-setup.md) — dated town snapshots, historical feature lifespans and preservation of earlier states.
-
-## Design principles
-
-1. Keep the underlying geometric representation simple and human-readable.
-2. Preserve original photographic observations.
-3. Store known measurements independently of calculated geometry.
-4. Keep the architectural data independent of any particular rendering application.
-5. Distinguish observed features from reconstructed or estimated features.
-6. Prefer reproducible geometric methods, with computer vision and machine learning added where useful.
-
-## Project status
-
-Early experimental development. The current focus is the reconstruction of individual buildings from photographs, establishing a reliable architectural data format and improving the Blender export pipeline.
-
-Contributions, historical photographs with appropriate reuse permissions, architectural measurements and documented building plans are welcome.
-
-## Licence
-
-A software licence has not yet been selected. Historical photographs and other source materials may have separate copyright or reuse conditions.
+MIT
